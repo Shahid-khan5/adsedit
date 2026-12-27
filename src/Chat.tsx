@@ -14,7 +14,7 @@ import { loadCachedChat, saveCachedChat } from "./chat-cache";
 import { useModelNotice } from "./model-status";
 import { createUploads } from "./uploads";
 
-type Respond = (interactionId: string, optionId: string) => void;
+type Respond = (interactionId: string, optionId?: string, text?: string) => void;
 type InteractionPart = Extract<EveMessagePart, { type: "interaction" }>;
 
 /** The agent fixed this step by itself, so the person does not need to see it. A step our own checks refused has no question for the person. */
@@ -228,9 +228,9 @@ export function Chat(props: { id: string | undefined; first: First | undefined; 
     if (first.files.length) uploads.add(first.files);
     setWaiting(first.text);
   });
-  const respond: Respond = (interactionId, optionId) => {
+  const respond: Respond = (interactionId, optionId, text) => {
     followLive = true;
-    void agent.respond([{ interactionId, optionId }]).catch(() => {});
+    void agent.respond([{ interactionId, ...(optionId ? { optionId } : {}), ...(text ? { text } : {}) }]).catch(() => {});
   };
   const write = (text: string) => {
     setDraft(text);

@@ -8,7 +8,7 @@ const pick = (list) => list[Math.floor(random() * list.length)];
 const between = (a, b) => a + Math.floor(random() * (b - a + 1));
 const products = { "Gift box": [39, 16], Candle: [24, 10], Refill: [14, 5] };
 const offers = [
-  { id: "F1", name: "Gift box with a free handwritten card", discount: 0, spend: 120 },
+  { id: "F1", name: "Gift box, 20% off", discount: 20, spend: 120 },
   { id: "F2", name: "25% off everything", discount: 25, spend: 260 },
   { id: "F3", name: "Refill reminder", discount: 10, spend: 60 },
 ];
@@ -39,7 +39,8 @@ for (let i = 0; i < 36; i++) {
 }
 orders.sort((a, b) => a.date.localeCompare(b.date) || a.customer.localeCompare(b.customer));
 
-const save = (name, rows) => writeFileSync(new URL(`../example-data/${name}`, import.meta.url), rows.map((r) => r.join(",")).join("\n") + "\n");
+const cell = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v));
+const save = (name, rows) => writeFileSync(new URL(`../example-data/${name}`, import.meta.url), rows.map((r) => r.map(cell).join(",")).join("\n") + "\n");
 save("customers.csv", [["customer_id", "city", "age", "first_order"], ...customers.map((c) => [c.id, c.city, c.age, c.first])]);
 save("orders.csv", [["order_id", "customer_id", "date", "product", "quantity", "paid_eur", "offer_id", "gift"], ...orders.map((o, i) => [`B${String(i + 1).padStart(3, "0")}`, o.customer, o.date, o.product, o.quantity, o.paid.toFixed(2), o.offer, o.gift])]);
 save("offers.csv", [["offer_id", "offer", "discount_percent", "ad_spend_eur"], ...offers.map((o) => [o.id, o.name, o.discount, o.spend])]);

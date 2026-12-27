@@ -1,10 +1,12 @@
 import type { Spec } from "@json-render/core";
 import { Match, Show, Switch } from "solid-js";
 import type { AdsState, Media } from "../../agent/lib/ads";
+import type { CampaignPlan } from "../../agent/lib/campaign-plan";
 import { AdsBoard, type AnyAd } from "../ads/AdCard";
 import { designers } from "../ads/progress";
 import { IdeaWall } from "../ads/IdeaWall";
 import { BoardCard, type Board } from "./board";
+import { CampaignPlanCard } from "./CampaignPlanCard";
 import { GeneratedUI } from "./generated";
 import { MediaCard } from "./media";
 import { AnsweredQuestion, ApprovalCard, QuestionCard, ToolLine, type ToolProps } from "./parts";
@@ -16,6 +18,7 @@ const isSpec = (value: unknown): value is Spec =>
 export function ToolUI(props: ToolProps & { latest: boolean; agents: Parameters<typeof designers>[0]; selectedIds: string[]; onToggleSelect: (ad: AnyAd) => void; onSay: (text: string) => void }) {
   const asking = () => props.part.interaction?.status === "open" && props.part.interaction.answer === undefined;
   const spec = () => (props.part.state === "completed" && isSpec(props.part.output) ? props.part.output : undefined);
+  const plan = () => (props.part.output as { plan?: CampaignPlan } | undefined)?.plan;
   // While the tool runs, output is its newest snapshot.
   const state = () => {
     const output = props.part.output as Partial<AdsState> | undefined;
@@ -26,6 +29,16 @@ export function ToolUI(props: ToolProps & { latest: boolean; agents: Parameters<
   return (
     <div class="flex w-full min-w-0 flex-col gap-2 text-sm" data-tool={props.part.name} data-state={props.part.state}>
       <Switch fallback={<ToolLine part={props.part} />}>
+        <Match when={props.part.name === "plan_campaign" && plan()}>
+          {(currentPlan) => (
+            <CampaignPlanCard
+              plan={currentPlan()}
+              interactionId={asking() ? props.part.interaction?.interactionId : undefined}
+              busy={props.busy}
+              respond={props.respond}
+            />
+          )}
+        </Match>
         <Match when={asking() && props.part.interaction?.request.kind === "question"}>
           <QuestionCard {...props} />
         </Match>

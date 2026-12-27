@@ -18,7 +18,7 @@ import { CheckIcon, XIcon } from "~/components/icons";
 export type ToolProps = {
   part: EveToolPart;
   busy: boolean;
-  respond: (interactionId: string, optionId: string) => void;
+  respond: (interactionId: string, optionId?: string, text?: string) => void;
 };
 
 const endings: Partial<Record<EveToolPart["state"], string>> = {

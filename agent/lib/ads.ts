@@ -67,7 +67,7 @@ export async function saveSite(sessionId: string, userId: string, site: SiteRead
 /** What came from the person. It stays when a website is read later. */
 export const ownFiles = (page: SitePage | undefined) => ({
   assets: (page?.assets ?? []).filter((a) => a.own), documents: page?.documents ?? [],
-  ...(page?.said ? { said: page.said } : {}), ...(page?.asked ? { asked: true as const } : {}), ...(page?.gone ? { gone: page.gone } : {}),
+  ...(page?.said ? { said: page.said } : {}), ...(page?.asked ? { asked: true as const } : {}), ...(page?.gone ? { gone: page.gone } : {}), ...(page?.campaignPlan ? { campaignPlan: page.campaignPlan } : {}),
 });
 
 const blank: SitePage = { url: "", title: "", description: "", text: "", images: [], colours: [] };

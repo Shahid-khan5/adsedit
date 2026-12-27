@@ -259,7 +259,7 @@ export function Landing() {
         </section>
       </main>
 
-      <Footer note="The flower shop and the bakery are made-up examples." />
+      <Footer />
     </div>
   );
 }

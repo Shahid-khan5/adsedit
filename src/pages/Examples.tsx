@@ -93,7 +93,7 @@ export function Examples() {
           </Button>
         </section>
       </main>
-      <Footer note="The flower shop and the bakery are made-up examples." />
+      <Footer />
 
       <Dialog open={preview() !== undefined} onOpenChange={(open) => !open && setPreview(undefined)}>
         <DialogContent class="max-h-[90dvh] overflow-y-auto rounded-2xl border border-white/10 bg-[#111115] p-5 sm:max-w-2xl sm:p-6">

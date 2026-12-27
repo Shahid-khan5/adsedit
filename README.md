@@ -85,11 +85,12 @@ three CSV files again and prints the right answers, to compare with what the age
 
 | Test | Result |
 | --- | --- |
-| `pnpm test` | 43 of 43 passed |
+| `pnpm test` | 49 of 49 passed (including 6 unit tests for `agent/lib/campaign-plan.ts`: ID linking, 3 groups with profit after ads €613.20 / €323 / €15, limit checks, F2 disqualification, and v2 switch to F3) |
 | `pnpm typecheck` | Passed |
+| `scripts/example-data.mjs` with F1 `"Gift box, 20% off"` | Failed at first: the comma in `"Gift box, 20% off"` was unquoted in `offers.csv`, shifting `ad_spend_eur` from `120` to `20`. Fixed by CSV-quoting cells with commas/quotes; all 49 tests pass |
 | Open an old project after a new deploy | Failed at first: the chat had ended. Fixed: the saved ads open and the chat goes on |
 | Gemini is busy (error 429) | Seen 3 times next to 177 good calls in 12 hours. The app waits, tries again, then uses a backup model |
-| Campaign scenario: refuse a discount above 15% and cut the budget from 500 to 400 euros | Not run yet |
+| Campaign scenario with real Gemini: refuse a discount above 15% and cut the budget from 500 to 400 euros | Failed on first run after approval: `missingNumbers` rejected `€12.60` (the 10%-off Refill price) because approved plan figures were not in `allFacts(page)`. Fixed in `agent/lib/brief.ts`. Re-run passed end-to-end with zero errors: v1 proposed `Gift box, 20% off (F1)` for Gift buyers (€500, 20% off, 48.72% margin) and paused before ads; refusal switched v2 to `Refill reminder (F3)` for Regular & refill buyers (€400 / €40/day, 10% off, 60.32% margin) with all 3 changes listed; approval ran `show_ideas` cleanly for the approved offer and limits |
 
 ## Run it
 

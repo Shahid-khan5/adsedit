@@ -3,6 +3,7 @@ import type { WorkflowToolContext } from "eve/tools";
 import { broken, copied, missingNumbers } from "./ad-rules.ts";
 import { credits, keep, nextIds, pictureUrl, project, type Ad, type AdsState } from "./ads.ts";
 import { allFacts, type Brief } from "./brief.ts";
+import { hasCampaignFiles } from "./campaign-plan.ts";
 import { drawFinal } from "./browser.ts";
 import { filesFor, type Order } from "./desk.ts";
 import { splitFiles } from "./files.ts";
@@ -29,7 +30,22 @@ export async function planIdeas(projectId: string, ideas: Brief[]): Promise<Plan
   if (unread) throw new FatalError(unread);
   // With only files, there is a project but no business yet.
   if (!page.title && !page.url) throw new FatalError("Call read_website or start_without_website first.");
-  if (!page.asked) throw new FatalError("Ask the user 1 to 3 short questions with ask_question first, all in one step. Then call this again.");
+  if (hasCampaignFiles(page.documents ?? []) && page.campaignPlan?.status !== "approved") {
+    throw new FatalError("Call plan_campaign and get the user's approval on the campaign plan before making ads.");
+  }
+  if (!page.asked && page.campaignPlan?.status !== "approved") {
+    throw new FatalError("Ask the user 1 to 3 short questions with ask_question first, all in one step. Then call this again.");
+  }
+  if (page.campaignPlan?.status === "approved") {
+    const maxDiscount = page.campaignPlan.limits.maxDiscountPercent;
+    const allCopy = ideas.map((idea) => `${idea.headline} ${idea.text}`).join("\n");
+    for (const match of allCopy.matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)) {
+      const pct = Number(match[1]!.replace(",", "."));
+      if (Number.isFinite(pct) && pct > maxDiscount) {
+        throw new FatalError(`Ad copy mentions ${pct}%, which exceeds the approved maximum discount of ${maxDiscount}%.`);
+      }
+    }
+  }
   const found = missingNumbers(allFacts(page), ideas.map((idea) => `${idea.headline} ${idea.text}`).join("\n"));
   if (found.length) throw new FatalError(`These numbers are not on the website or in the files, and the user did not write them: ${found.join(", ")}. Leave them out.`);
   const same = copied(ideas.map((idea) => idea.headline));

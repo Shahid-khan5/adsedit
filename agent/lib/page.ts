@@ -1,4 +1,5 @@
 import type { Brand } from "./browser.ts";
+import type { CampaignPlan } from "./campaign-plan.ts";
 
 export type Asset = { name: string; id: string; width?: number | undefined; height?: number | undefined; about: string; /** The person added it themselves. */ own?: true; /** Made or chosen for this ad only. */ ad?: string; /** Who took a stock photo. */ credit?: { by: string; url: string } };
 export type SitePage = {
@@ -26,6 +27,8 @@ export type SitePage = {
   gone?: string[];
   /** The id of a picture of the whole home page. */
   whole?: string;
+  /** The latest deterministic campaign plan calculated from uploaded data files. */
+  campaignPlan?: CampaignPlan;
 };
 
 const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", euro: "€" };
