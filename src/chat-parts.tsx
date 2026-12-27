@@ -84,7 +84,6 @@ export function Composer(props: {
     props.onClearAds();
     props.onSend(props.uploads.take(composed));
   };
-  const hasSketches = () => props.selectedAds.some((ad) => "sketch" in ad && ad.sketch);
 
   return (
     <form
@@ -116,15 +115,6 @@ export function Composer(props: {
               </span>
             )}
           </For>
-          <Show when={hasSketches() && !props.disabled}>
-            <button
-              type="button"
-              class="ml-auto rounded-lg bg-primary/12 px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
-              onClick={() => send("Finish these ads.")}
-            >
-              Finish selected
-            </button>
-          </Show>
         </div>
       </Show>
       <AddedFiles uploads={props.uploads} />

@@ -1,67 +1,41 @@
 import { For, Show } from "solid-js";
-import { CheckIcon } from "~/components/icons";
-import type { Ad, AdsState } from "../../agent/lib/ads";
-import { AdAtWork, adName, type AnyAd } from "./AdCard";
+import type { AdsState } from "../../agent/lib/ads";
+import { AdAtWork, AdCard, type AnyAd } from "./AdCard";
 
-/** Six sketches. Tap any sketch to attach it to the composer and ask for anything. */
+/** Ready-to-download ads (1 to 9). Click any ad to preview, copy text, or download; select it to ask for changes. */
 export function IdeaWall(props: {
   state: AdsState;
   working: boolean;
+  busy: boolean;
   selectedIds: string[];
   onToggleSelect: (ad: AnyAd) => void;
+  onSay: (text: string) => void;
 }) {
-  const Sketch = (item: { ad: Ad }) => {
-    const on = () => props.selectedIds.includes(item.ad.id);
-    return (
-      <button
-        type="button"
-        class="idea group flex flex-col gap-2.5 text-left outline-none"
-        aria-pressed={on() ? "true" : "false"}
-        aria-label={`${on() ? "Deselect" : "Select"} ${adName(item.ad.id)}: ${item.ad.headline}`}
-        onClick={() => props.onToggleSelect(item.ad)}
-      >
-        <span class="relative block">
-          <img
-            src={item.ad.image}
-            alt={item.ad.headline}
-            width="1080"
-            height="1350"
-            class={[
-              "block aspect-4/5 h-auto w-full rounded-2xl bg-muted object-cover ring-1 ring-border/75 ring-offset-3 ring-offset-background transition-all duration-150 group-hover:-translate-y-0.5 group-hover:shadow-md group-focus-visible:ring-3 group-focus-visible:ring-ring",
-              { "ring-3 ring-primary shadow-md": on() },
-            ]}
-          />
-          <span
-            class={[
-              "absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full border transition-all",
-              on()
-                ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                : "border-white/70 bg-black/35 text-white opacity-0 backdrop-blur-xs group-hover:opacity-100",
-            ]}
-          >
-            <CheckIcon class="size-4" />
-          </span>
-        </span>
-        <span class="text-[14px] leading-snug">
-          <span class="font-medium text-foreground">{adName(item.ad.id)}</span>{" "}
-          <span class="text-muted-foreground">{item.ad.idea}</span>
-        </span>
-      </button>
-    );
-  };
+  const count = () => props.state.progress.length;
+  const gridClass = () =>
+    count() <= 1
+      ? "grid max-w-sm grid-cols-1 gap-4"
+      : count() === 2
+        ? "grid max-w-2xl grid-cols-2 gap-4 sm:gap-5"
+        : "grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3";
+
   return (
-    <section class="flex scroll-mt-4 flex-col gap-5 pt-2" aria-label="Ideas">
+    <section class="flex scroll-mt-4 flex-col gap-5 pt-2" aria-label="Ads">
       <div>
         <h2 class="text-3xl font-medium tracking-[-0.032em] text-balance sm:text-4xl">
-          {props.working ? "Sketching your ideas" : "Here are six ideas"}
+          {props.working
+            ? count() === 1 ? "Making your ad" : "Making your ads"
+            : count() === 1 ? "Your ad is ready" : "Your ads are ready"}
         </h2>
         <p class="mt-1.5 text-[15px] text-muted-foreground">
           {props.working
-            ? "Six quick sketches. This takes one or two minutes."
-            : "Click any ad to select it in the composer, then ask to finish or change it."}
+            ? count() === 1
+              ? "Creating your ad. This takes about a minute."
+              : `Creating ${count()} ads in parallel. This takes one or two minutes.`
+            : "Click any ad to preview, copy the text, or download. Select one to ask for changes."}
         </p>
       </div>
-      <div class="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
+      <div class={gridClass()}>
         <For each={props.state.progress} keyed={(p) => p.id}>
           {(progress) => (
             <Show
@@ -72,7 +46,15 @@ export function IdeaWall(props: {
                 </Show>
               }
             >
-              {(ad) => <Sketch ad={ad()} />}
+              {(ad) => (
+                <AdCard
+                  ad={ad()}
+                  busy={props.busy}
+                  selected={props.selectedIds.includes(ad().id)}
+                  onToggleSelect={props.onToggleSelect}
+                  onSay={props.onSay}
+                />
+              )}
             </Show>
           )}
         </For>

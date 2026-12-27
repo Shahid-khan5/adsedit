@@ -6,16 +6,25 @@ import { hasAds, makeAll, planIdeas, refused } from "../lib/studio.ts";
 
 export default defineWorkflowTool({
   description:
-    "Show the user six quick sketches of six different ideas, as pictures. Do not describe the ideas in text and do not tell the user how many to pick. Takes one to two minutes.",
+    "Create 1 to 9 ready-to-download Facebook/Instagram ads as 1080x1350 pictures. Choose the right number of ads for what the user asked (e.g. 1 if they asked for one ad, 3-6 for a normal campaign, up to 9 for a larger set). Do not describe the ads in text.",
   inputSchema: z.object({
     ideas: z
       .array(z.object(adFields))
-      .min(3)
-      .max(6)
-      .refine((ideas) => new Set(ideas.map((idea) => idea.format)).size >= Math.min(4, ideas.length), "Use at least 4 different formats.")
-      .refine((ideas) => new Set(ideas.map((idea) => idea.headline.toLowerCase())).size === ideas.length, "Give each idea its own headline."),
+      .min(1)
+      .max(9)
+      .refine((ideas) => new Set(ideas.map((idea) => idea.format)).size >= Math.min(3, ideas.length), "Use different visual formats across ads.")
+      .refine((ideas) => new Set(ideas.map((idea) => idea.headline.toLowerCase())).size === ideas.length, "Give each ad its own headline."),
   }),
-  label: { start: ({ ideas }) => `Sketching ${ideas?.length ?? ""} ideas`.replace("  ", " "), complete: (_input, out) => `Sketched ${(out as AdsState).ads.length} ideas` },
+  label: {
+    start: ({ ideas }) => {
+      const n = ideas?.length;
+      return n === 1 ? "Making 1 ad" : `Making ${n ?? ""} ads`.replace("  ", " ");
+    },
+    complete: (_input, out) => {
+      const n = (out as AdsState).ads.length;
+      return n === 1 ? "Made 1 ad" : `Made ${n} ads`;
+    },
+  },
   async *execute({ ideas }, ctx) {
     "use workflow";
     return yield* makeAll(ctx, await planIdeas(ctx.session.id, ideas), "sketch", "");
@@ -23,6 +32,14 @@ export default defineWorkflowTool({
   toModelOutput: (out) => {
     if (!hasAds(out)) return refused(out);
     const { ads, failed } = out;
-    return { type: "json", value: { shownToUser: true, sketches: ads.map(({ id, idea, headline }) => ({ id, idea, headline })), ...(failed.length ? { failed: failed.map((f) => f.id) } : {}), note: "The sketches are shown. Wait for the user to select ads or tell you what to do next. Do not ask them to pick a specific number." } };
+    return {
+      type: "json",
+      value: {
+        shownToUser: true,
+        ads: ads.map(({ id, idea, headline }) => ({ id, idea, headline })),
+        ...(failed.length ? { failed: failed.map((f) => f.id) } : {}),
+        note: "The ready-to-download ads are shown. Mention in one or two short sentences which ad you would run first and why. The user can click any ad to preview, copy text, or download, or ask you to edit any ad.",
+      },
+    };
   },
 });

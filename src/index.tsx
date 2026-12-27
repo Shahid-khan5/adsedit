@@ -119,6 +119,14 @@ function Root() {
       signup: "Sign up: AdsEdit",
     };
     document.title = titles[now] ?? "AdsEdit: say what you sell, get the ads";
+    const isWorkspace = now === "app" || now === "login" || now === "signup" || now === "forgot" || now === "reset";
+    if (!isWorkspace) {
+      document.documentElement.classList.add("dark");
+    } else {
+      try {
+        document.documentElement.classList.toggle("dark", localStorage.getItem("adsedit:theme") !== "light");
+      } catch {}
+    }
   });
 
   return (

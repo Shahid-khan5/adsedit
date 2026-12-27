@@ -1,5 +1,7 @@
+import { generateText, Output } from "ai";
 import { FatalError, sleep } from "eve/workflow";
 import type { WorkflowToolContext } from "eve/tools";
+import { z } from "zod";
 import { broken, copied, missingNumbers } from "./ad-rules.ts";
 import { credits, keep, nextIds, pictureUrl, project, type Ad, type AdsState } from "./ads.ts";
 import { allFacts, type Brief } from "./brief.ts";
@@ -7,6 +9,7 @@ import { hasCampaignFiles } from "./campaign-plan.ts";
 import { drawFinal } from "./browser.ts";
 import { filesFor, type Order } from "./desk.ts";
 import { splitFiles } from "./files.ts";
+import { gemini } from "./gemini.ts";
 import { wrongClaims } from "./judges.ts";
 import type { SitePage } from "./page.ts";
 import { store } from "./store.ts";
@@ -51,7 +54,7 @@ export async function planIdeas(projectId: string, ideas: Brief[]): Promise<Plan
   const same = copied(ideas.map((idea) => idea.headline));
   if (same.length) throw new FatalError(`These headlines are from the examples in your instructions: ${same.join(" | ")}. Find your own, from what is special about this business.`);
   const ids = await nextIds(projectId, ideas.length);
-  await Promise.all(ideas.map((idea, i) => store().saveAd(projectId, { ...idea, id: ids[i]!, version: 1, sketch: true, image: "", html: "" })));
+  await Promise.all(ideas.map((idea, i) => store().saveAd(projectId, { ...idea, id: ids[i]!, version: 1, image: "", html: "" })));
   return ideas.map(({ idea }, i) => ({ id: ids[i]!, idea }));
 }
 
@@ -88,7 +91,7 @@ export async function settle(projectId: string, id: string, kind: Order["kind"])
     const wrong = kind === "sketch" || draft.checked ? [] : await wrongClaims(allFacts(page), draft.words);
     if (wrong.length) return { why: `The design said something the website does not say: ${wrong.join(" ")}` };
     const { png } = await drawFinal(draft.html, await filesFor(page, draft.html));
-    const done: Ad = { ...rest, html: draft.html, photos: credits(page, draft.html), image: pictureUrl(await keep(projectId, png, "image/png")), ...(kind === "sketch" ? { sketch: true } : {}) };
+    const done: Ad = { ...rest, html: draft.html, photos: credits(page, draft.html), image: pictureUrl(await keep(projectId, png, "image/png")) };
     await store().saveAd(projectId, done);
     return { ad: done };
   } catch (error) {
@@ -97,12 +100,95 @@ export async function settle(projectId: string, id: string, kind: Order["kind"])
   }
 }
 
+/** Fast path for text-above-ad or button-only edits: updates the saved ad directly without spawning a designer. */
+export async function updateAdCopy(
+  projectId: string,
+  id: string,
+  changes: Partial<Pick<Brief, "text" | "button">>,
+): Promise<AdsState> {
+  "use step";
+  const page = await project(projectId).catch((error: Error) => { throw new FatalError(error.message); });
+  const unread = forgotten(page);
+  if (unread) throw new FatalError(unread);
+  const all = await store().ads(projectId);
+  const ad = all.find((one) => one.id === id);
+  if (!ad || ad.html === undefined) {
+    throw new FatalError(ad ? "This ad is from an older version of the app. Make a new one instead." : `There is no ${id}.`);
+  }
+  const found = missingNumbers(allFacts(page), Object.values(changes).join("\n"));
+  if (found.length) throw new FatalError(`The user did not give these numbers: ${found.join(", ")}. Leave them out.`);
+  const { draft: _draft, now: _now, ...rest } = ad as Ad;
+  const updated: Ad = { ...rest, ...changes, version: ad.version + 1 };
+  await store().saveAd(projectId, updated);
+  return { ads: [updated], progress: [{ id: updated.id, idea: updated.idea, steps: ["Updated copy"], draft: null }], failed: [] };
+}
+
+/** Fast direct single-shot visual edit (~8-12s): patches the ad's HTML in one Gemini call and renders once, with no subagent overhead. */
+export async function fastEditAd(
+  projectId: string,
+  id: string,
+  request: string,
+  changes: Partial<Pick<Brief, "headline" | "text" | "button">>,
+): Promise<AdsState> {
+  "use step";
+  const page = await project(projectId).catch((error: Error) => { throw new FatalError(error.message); });
+  const unread = forgotten(page);
+  if (unread) throw new FatalError(unread);
+  const all = await store().ads(projectId);
+  const ad = all.find((one) => one.id === id);
+  if (!ad || ad.html === undefined) {
+    throw new FatalError(ad ? "This ad is from an older version of the app. Make a new one instead." : `There is no ${id}.`);
+  }
+  const found = missingNumbers(allFacts(page), Object.values(changes).join("\n"));
+  if (found.length) throw new FatalError(`The user did not give these numbers: ${found.join(", ")}. Leave them out.`);
+
+  const assets = (page.assets ?? []).map((a) => `asset:${a.name} (${a.about})`).join("\n");
+  const thinking = { thinkingConfig: { thinkingLevel: "low" } };
+  const { output } = await generateText({
+    model: gemini,
+    output: Output.object({
+      schema: z.object({
+        html: z.string().min(40).describe("The complete updated 1080x1350 HTML/CSS fragment (<style> + one root element)."),
+      }),
+    }),
+    messages: [
+      {
+        role: "user",
+        content: [
+          "Edit this 1080x1350 Facebook/Instagram ad HTML fragment to apply ONLY the user's requested change. Keep everything else identical.",
+          "Rules: return one HTML fragment (<style> + one root 1080x1350 element with overflow:hidden; no <html>/<head>/<body>/<script>). Never invent prices, discounts, reviews, or numbers not in the request or original ad. Only use asset:NAME URLs from the original ad or the available assets list.",
+          assets ? `<available-assets>\n${assets}\n</available-assets>` : "",
+          `<edit-request>\n${request}\n</edit-request>`,
+          `<current-html>\n${ad.html}\n</current-html>`,
+        ].filter(Boolean).join("\n\n"),
+      },
+    ],
+    maxRetries: 0,
+    providerOptions: { googleVertex: thinking, vertex: thinking, google: thinking },
+    abortSignal: AbortSignal.timeout(45_000),
+  });
+
+  const html = output.html.trim();
+  const { png } = await drawFinal(html, await filesFor(page, html));
+  const { draft: _draft, now: _now, ...rest } = ad as Ad;
+  const updated: Ad = {
+    ...rest,
+    ...changes,
+    html,
+    photos: credits(page, html),
+    image: pictureUrl(await keep(projectId, png, "image/png")),
+    version: ad.version + 1,
+  };
+  await store().saveAd(projectId, updated);
+  return { ads: [updated], progress: [{ id: updated.id, idea: updated.idea, steps: ["Updated ad"], draft: null }], failed: [] };
+}
+
 /** One designer makes one ad. When it needs too long, its best draft so far counts. */
-async function design(ctx: WorkflowToolContext, order: Order, patience: "4m" | "9m"): Promise<{ id: string } & Settled> {
+async function design(ctx: WorkflowToolContext, order: Order, patience: "2m" | "4m" | "9m"): Promise<{ id: string } & Settled> {
   const timeout = new AbortController();
   const signal = ctx.abortSignal ? AbortSignal.any([ctx.abortSignal, timeout.signal]) : timeout.signal;
   try {
-    const answer = await ctx.agent("designer").send(JSON.stringify(order), { signal });
+    const answer = await ctx.agent("designer", order.kind === "change" ? { reasoning: "low" } : undefined).send(JSON.stringify(order), { signal });
     const timedOut = Symbol("timedOut");
     const outcome = await Promise.race([answer.result(), sleep(patience).then(() => timedOut)]);
     if (outcome === timedOut) timeout.abort();
@@ -116,7 +202,8 @@ async function design(ctx: WorkflowToolContext, order: Order, patience: "4m" | "
 export async function* makeAll(ctx: WorkflowToolContext, planned: Planned[], kind: Order["kind"], request: string): AsyncGenerator<AdsState, AdsState> {
   const state: AdsState = { ads: [], progress: planned.map(({ id, idea }) => ({ id, idea, steps: [], draft: null })), failed: [] };
   yield state;
-  const open = new Map(planned.map(({ id }) => [id, design(ctx, { ad: id, kind, request }, kind === "sketch" ? "4m" : "9m")]));
+  const patience = kind === "change" ? "2m" : kind === "sketch" ? "4m" : "9m";
+  const open = new Map(planned.map(({ id }) => [id, design(ctx, { ad: id, kind, request }, patience)]));
   while (open.size) {
     const done = await Promise.race(open.values());
     open.delete(done.id);

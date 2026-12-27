@@ -70,28 +70,44 @@ export function AdCard(props: { ad: AnyAd; busy?: boolean; selected?: boolean; o
         >
           <img src={src() || undefined} alt={props.ad.headline} width="1080" height="1350" class="block aspect-4/5 w-full bg-muted object-cover" />
         </button>
-        <Show when={props.onToggleSelect}>
-          {(toggle) => (
-            <button
-              type="button"
-              aria-pressed={props.selected ? "true" : "false"}
-              aria-label={`${props.selected ? "Deselect" : "Select"} ${adName(props.ad.id)} in composer`}
-              title={props.selected ? "Remove from composer" : "Select in composer"}
-              class={[
-                "absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full border transition-all focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                props.selected
-                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                  : "border-white/70 bg-black/35 text-white opacity-0 backdrop-blur-xs group-hover/ad:opacity-100 hover:bg-black/55",
-              ]}
-              onClick={(event) => {
-                event.stopPropagation();
-                toggle()(props.ad);
-              }}
-            >
-              <CheckIcon class="size-4" />
-            </button>
-          )}
-        </Show>
+        <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+          <Show when={src()}>
+            {(href) => (
+              <a
+                href={href()}
+                download={file()}
+                aria-label={`Download ${adName(props.ad.id)}`}
+                title="Download PNG"
+                class="grid size-8 place-items-center rounded-full border border-white/70 bg-black/45 text-white opacity-0 backdrop-blur-xs transition-all group-hover/ad:opacity-100 hover:bg-black/70 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <DownloadIcon class="size-4" />
+              </a>
+            )}
+          </Show>
+          <Show when={props.onToggleSelect}>
+            {(toggle) => (
+              <button
+                type="button"
+                aria-pressed={props.selected ? "true" : "false"}
+                aria-label={`${props.selected ? "Deselect" : "Select"} ${adName(props.ad.id)} in composer`}
+                title={props.selected ? "Remove from composer" : "Select in composer"}
+                class={[
+                  "grid size-8 place-items-center rounded-full border transition-all focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  props.selected
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                    : "border-white/70 bg-black/45 text-white opacity-0 backdrop-blur-xs group-hover/ad:opacity-100 hover:bg-black/70",
+                ]}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  toggle()(props.ad);
+                }}
+              >
+                <CheckIcon class="size-4" />
+              </button>
+            )}
+          </Show>
+        </div>
       </div>
       <figcaption class="flex items-center justify-between gap-2 text-sm">
         <span class="truncate"><span class="font-medium">{adName(props.ad.id)}</span> <span class="text-muted-foreground">{props.ad.idea}</span></span>

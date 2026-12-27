@@ -58,7 +58,7 @@ export function ToolUI(props: ToolProps & { latest: boolean; agents: Parameters<
             when={props.part.name === "show_ideas"}
             fallback={<AdsBoard state={now()} working={props.part.state === "running"} busy={props.busy} selectedIds={props.selectedIds} onToggleSelect={props.onToggleSelect} onSay={props.onSay} />}
           >
-            <IdeaWall state={now()} working={props.part.state === "running"} selectedIds={props.selectedIds} onToggleSelect={props.onToggleSelect} />
+            <IdeaWall state={now()} working={props.part.state === "running"} busy={props.busy} selectedIds={props.selectedIds} onToggleSelect={props.onToggleSelect} onSay={props.onSay} />
           </Show>
         )}
       </Show>

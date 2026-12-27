@@ -1,7 +1,7 @@
 # AdsEdit
 
-Makes Facebook and Instagram ads for small businesses. Paste a website, or say what you sell. It asks
-for what is missing, writes three ads and draws a new picture for each one. Nothing is sent to Meta.
+An AI agent that plans a campaign and makes Facebook and Instagram ads for small businesses. Paste a website, say what
+you sell, or add files with your customers, orders and offers. Nothing is sent to Meta.
 
 Live on Google Cloud Run: https://adsedit-479546810428.europe-west1.run.app
 Same app, own domain: https://adsedit.shahidkhan.dev
@@ -91,6 +91,8 @@ three CSV files again and prints the right answers, to compare with what the age
 | Open an old project after a new deploy | Failed at first: the chat had ended. Fixed: the saved ads open and the chat goes on |
 | Gemini is busy (error 429) | Seen 3 times next to 177 good calls in 12 hours. The app waits, tries again, then uses a backup model |
 | Campaign scenario with real Gemini: refuse a discount above 15% and cut the budget from 500 to 400 euros | Failed on first run after approval: `missingNumbers` rejected `€12.60` (the 10%-off Refill price) because approved plan figures were not in `allFacts(page)`. Fixed in `agent/lib/brief.ts`. Re-run passed end-to-end with zero errors: v1 proposed `Gift box, 20% off (F1)` for Gift buyers (€500, 20% off, 48.72% margin) and paused before ads; refusal switched v2 to `Refill reminder (F3)` for Regular & refill buyers (€400 / €40/day, 10% off, 60.32% margin) with all 3 changes listed; approval ran `show_ideas` cleanly for the approved offer and limits |
+| Refuse with a limit no offer can meet, for example no discount at all | **Fails.** The plan shows "Over limit" but still chooses the 20% offer. It should say that no plan is possible. Not fixed yet |
+| Ask for a price that is not in the files (29.99 euros) | Passed. The agent refused, because no product has that price |
 
 ## Run it
 
@@ -121,13 +123,16 @@ node scripts/smoke.mjs <url> continue  # try to finish it
    pictures. It runs as its own process without any keys. Every request goes through `safe-fetch.ts`, which blocks
    private addresses.
 2. The agent shows a board of the business (`show_brand`) with one to three questions. The app takes on the brand's colours (`agent/lib/theme.ts`).
-3. `show_ideas` makes six quick sketches at the same time. The user picks up to three, and `finish_ads` works on those.
+3. When the user adds files with customers, orders and offers, `plan_campaign` comes first. `agent/lib/campaign-plan.ts` does
+   all the maths, without a model: it links the files, makes three customer groups, compares two plans and checks the budget,
+   the highest discount and the lowest margin. No ads are made before the user approves. After a refusal it plans again.
+4. `show_ideas` makes several ready ads at the same time, and `edit_ad` changes one of them.
    They are eve workflow tools. Each opens one `designer` per ad, an eve subagent in `agent/subagents/designer` with its own
    instructions, tools and limits. The page follows the designers' own sessions to show what they do (`src/ads/progress.ts`).
    A designer finds a picture, writes HTML and CSS, looks at the result and fixes it. Its best draft is saved, so a restart
    or a time limit loses nothing. It learns from the ads in `server/examples`. Code measures cut, tiny and unreadable words
    (`server/in-page.mjs`). `hand_in` has every claim checked, and compares the ad with the examples (`agent/lib/judges.ts`).
-4. Python runs only in a Google Cloud Run sandbox (Preview): no internet, no keys, one folder. On a laptop it is off.
+5. Python runs only in a Google Cloud Run sandbox (Preview): no internet, no keys, one folder. On a laptop it is off.
 
 A user can add files: pictures, PDF, text and CSV. The browser shrinks pictures and takes the text out of a PDF
 (`src/uploads.ts`), so the server never opens a PDF, an SVG or an office file. The server checks the first bytes
