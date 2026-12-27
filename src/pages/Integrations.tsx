@@ -37,7 +37,7 @@ const eveChannels: { id: ChannelId; name: string; role: string; desc: string }[]
   { id: "telegram", name: "Telegram", role: "Mobile-first founders", desc: "Send product photos from your phone and get finished feed ads back in Telegram." },
   { id: "whatsapp", name: "WhatsApp / Twilio", role: "Direct messaging", desc: "Forward customer questions or product pics over WhatsApp/SMS to turn them into ads." },
   { id: "linear", name: "Linear & GitHub", role: "Product launches", desc: "Automatically draft launch creatives whenever a release ships or a campaign issue is filed." },
-  { id: "mcp", name: "MCP & A2A", role: "Agent-to-agent", desc: "Expose AdsEdit as a native MCP server or A2A agent so Claude, Cursor, or internal bots can invoke it." },
+  { id: "mcp", name: "MCP & A2A", role: "Agent-to-agent", desc: "Expose AdsEdit as a native MCP server or A2A agent so other agents or internal bots can invoke it." },
 ];
 
 function BrandMark(props: { kind: "elevenlabs" | "higgsfield" | "meta" }) {

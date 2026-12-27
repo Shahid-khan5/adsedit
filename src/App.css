@@ -31,7 +31,7 @@
   --sidebar-border: oklch(0.915 0.006 255);
 }
 
-/* T3 Code / VolumeReel pitch-black obsidian dark mode */
+/* Dark mode */
 .dark {
   --background: #060608;
   --foreground: #f4f4f6;
