@@ -1,0 +1,22 @@
+EXAMPLE DATA. This business, its customers and its orders are made up.
+
+Business: Velmora Candles. A small online shop in Valencia, Spain.
+What we sell: soy wax candles, poured by hand in our workshop.
+
+Products, price, and what one costs us:
+- Gift box: 39 EUR, costs us 16 EUR. One candle, matches and a card we write by hand with your words.
+- Candle: 24 EUR, costs us 10 EUR. Burns for 45 hours.
+- Refill: 14 EUR, costs us 5 EUR. Fits the glass you already have.
+The buyer pays for delivery. We send every order on the next working day.
+Last order for delivery before 6 January: 2 January 2027.
+
+Rules for a campaign:
+- Total budget: 500 EUR, over 10 days.
+- Highest discount: 20%.
+- Lowest margin after the discount: 45%. Margin = (price paid - cost) / price paid.
+- Where: Facebook and Instagram, Spain. Write the ads in English.
+
+The files belong together:
+- customers.csv: one row per customer.
+- orders.csv: one row per order. customer_id is in customers.csv, offer_id is in offers.csv.
+- offers.csv: the three offers we ran from October to December 2026, and what the ads cost.

@@ -1,0 +1,15 @@
+node_modules
+.output
+.eve
+dist
+.env
+.env.*
+!.env.example
+*.log
+.smoke.json
+.git
+*.md
+!agent/**/*.md
+*.ps1
+*.tmp.mjs
+ads-check

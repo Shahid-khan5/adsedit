@@ -1,0 +1,305 @@
+@layer ui-sdk;
+
+@import "tailwindcss";
+@import "./solid-ui.css";
+
+/* One blue for actions. Everything else stays crisp warm-neutral, so the ads carry the colour. */
+:root {
+  --background: oklch(0.996 0.001 250);
+  --foreground: oklch(0.165 0.014 260);
+  --card: oklch(0.978 0.003 255);
+  --card-foreground: oklch(0.165 0.014 260);
+  --popover: oklch(0.998 0.001 250);
+  --popover-foreground: oklch(0.165 0.014 260);
+  --secondary: oklch(0.962 0.004 255);
+  --secondary-foreground: oklch(0.2 0.014 260);
+  --muted: oklch(0.958 0.004 255);
+  --muted-foreground: oklch(0.47 0.012 260);
+  --accent: oklch(0.948 0.006 255);
+  --accent-foreground: oklch(0.165 0.014 260);
+  --border: oklch(0.905 0.006 255);
+  --input: oklch(0.905 0.006 255);
+  --primary: oklch(0.51 0.21 261);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.62 0.17 261);
+  --success: oklch(0.52 0.13 155);
+  --warning: oklch(0.56 0.13 70);
+  --sidebar: oklch(0.976 0.003 255);
+  --sidebar-foreground: oklch(0.18 0.014 260);
+  --sidebar-accent: oklch(0.942 0.006 255);
+  --sidebar-accent-foreground: oklch(0.165 0.014 260);
+  --sidebar-border: oklch(0.915 0.006 255);
+}
+
+/* T3 Code / VolumeReel pitch-black obsidian dark mode */
+.dark {
+  --background: #060608;
+  --foreground: #f4f4f6;
+  --card: #101014;
+  --card-foreground: #f4f4f6;
+  --popover: #111116;
+  --popover-foreground: #f4f4f6;
+  --secondary: #17171d;
+  --secondary-foreground: #f4f4f6;
+  --muted: #14141a;
+  --muted-foreground: #848690;
+  --accent: #1c1c23;
+  --accent-foreground: #ffffff;
+  --border: rgb(255 255 255 / 9%);
+  --input: rgb(255 255 255 / 11%);
+  --primary: oklch(0.59 0.21 261);
+  --primary-foreground: #ffffff;
+  --ring: oklch(0.62 0.18 261);
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --sidebar: #0b0b0e;
+  --sidebar-foreground: #d8d9e0;
+  --sidebar-accent: #18181f;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 7%);
+}
+
+.dark .start-box {
+  background: #14141a;
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow: 0 1px 0 inset rgb(255 255 255 / 4%), 0 12px 32px -14px rgb(0 0 0 / 0.6);
+}
+.dark .start-box:focus-within {
+  border-color: color-mix(in oklch, var(--primary) 65%, rgb(255 255 255 / 14%));
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 18%, transparent), 0 16px 36px -14px rgb(0 0 0 / 0.7);
+}
+
+@theme inline {
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in oklch, var(--primary) 18%, transparent);
+  color: var(--foreground);
+}
+
+/* Subtle, quiet scrollbars that stay out of the way of the studio. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 14%, transparent) transparent;
+}
+
+.dark .ad-fan img {
+  box-shadow: 0 28px 60px -18px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+/* Controlled cobalt studio glow behind hero ad showcase, inspired by t3.codes */
+.hero-glow {
+  position: relative;
+}
+.hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: -18% -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 58% 52% at 52% 46%, color-mix(in oklch, var(--primary) 28%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 72% 28%, rgb(99 102 241 / 0.14), transparent 70%);
+  filter: blur(36px);
+}
+
+/* Subtle architectural dot grid for the dark studio hero */
+.studio-grid {
+  background-image: radial-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+:root:not(.dark) .studio-grid {
+  background-image: radial-gradient(rgb(15 23 42 / 0.055) 1px, transparent 1px);
+}
+
+/* Smooth infinite marquee strip of real generated ads (VolumeReel-inspired) */
+.ad-marquee {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ad-marquee {
+    animation: ad-marquee 42s linear infinite;
+  }
+  .ad-marquee:hover {
+    animation-play-state: paused;
+  }
+  @keyframes ad-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Three ads from one message, spread like cards. The last one lies on top, in the middle. */
+.ad-fan {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  aspect-ratio: 1 / 0.86;
+}
+.ad-fan img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 43%;
+  box-shadow: 0 24px 48px -20px rgb(15 23 42 / 0.34), 0 0 0 1px rgb(15 23 42 / 0.06);
+  translate: calc(-50% + var(--x)) calc(-50% + var(--y));
+  rotate: var(--turn);
+}
+.ad-fan img:nth-child(1) { --x: -68%; --y: 5%; --turn: -7deg; }
+.ad-fan img:nth-child(2) { --x: 68%; --y: 5%; --turn: 7deg; }
+.ad-fan img:nth-child(3) { --x: 0%; --y: 0%; --turn: 0deg; width: 55%; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The cards open once, so it is clear that one message gives three ads. */
+  .ad-fan img { animation: ad-fan 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  @keyframes ad-fan { from { translate: -50% -50%; rotate: 0deg; } }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* The composer: crisp studio surface with subtle hairline framing and quiet tools below. */
+.start-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 12px 10px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 10px 30px -14px rgb(15 23 42 / 0.12);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+.start-box:hover:not(:focus-within) {
+  border-color: color-mix(in oklch, var(--foreground) 20%, var(--border));
+}
+.start-box:focus-within {
+  border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+  box-shadow:
+    0 0 0 3px color-mix(in oklch, var(--primary) 12%, transparent),
+    0 12px 34px -14px rgb(15 23 42 / 0.16);
+}
+.start-box .tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+}
+.start-box textarea {
+  width: 100%;
+  max-height: 200px;
+  padding: 6px 8px 4px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  resize: none;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--foreground);
+  caret-color: var(--primary);
+  field-sizing: content;
+}
+.start-box.compact {
+  padding: 10px 10px 8px;
+  border-radius: 20px;
+  gap: 4px;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.03),
+    0 6px 20px -12px rgb(15 23 42 / 0.1);
+}
+.start-box.compact textarea {
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 4px 8px 2px;
+}
+.start-box textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.9;
+}
+@media (forced-colors: active) {
+  .start-box { border: 1px solid; }
+  .start-box:focus-within { outline: 2px solid; }
+}
+
+/* In a dark branded room, the composer integrates into the studio surface instead of floating as a harsh white sticker. */
+.branded .start-box {
+  background: color-mix(in oklch, var(--card) 92%, white 8%);
+  border-color: color-mix(in oklch, var(--border) 90%, white 10%);
+  box-shadow:
+    0 1px 0 inset rgb(255 255 255 / 0.06),
+    0 14px 36px -16px rgb(0 0 0 / 0.45);
+}
+.branded .start-box:hover:not(:focus-within) {
+  border-color: color-mix(in oklch, var(--border) 75%, white 25%);
+}
+.branded .start-box:focus-within {
+  border-color: color-mix(in oklch, var(--primary) 70%, white 12%);
+  box-shadow:
+    0 1px 0 inset rgb(255 255 255 / 0.08),
+    0 0 0 3px color-mix(in oklch, var(--primary) 22%, transparent),
+    0 18px 44px -16px rgb(0 0 0 / 0.55);
+}
+
+/* Soft bottom fade above the docked chat composer. */
+.composer-dock {
+  position: relative;
+}
+.composer-dock::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--background), transparent);
+}
+
+/* The first screen: ads drift slowly behind the box with a smooth edge mask so they blend into the studio canvas. */
+.start-wall {
+  position: absolute;
+  inset: -8% -6% -8% 54%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  rotate: -6deg;
+  opacity: 0.92;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 22%, #000 100%);
+}
+.start-wall > div { display: flex; flex-direction: column; gap: 16px; }
+.start-wall > div:nth-child(2) { margin-top: -110px; }
+.start-wall img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  box-shadow: 0 12px 28px -12px rgb(15 23 42 / 0.22), 0 0 0 1px rgb(15 23 42 / 0.06);
+}
+@media (max-width: 1023px) {
+  .start-wall {
+    inset: 42% -10% -10%;
+    opacity: 0.72;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .start-wall > div { animation: drift 48s ease-in-out infinite alternate; }
+  .start-wall > div:nth-child(2) { animation-direction: alternate-reverse; }
+  @keyframes drift { to { transform: translateY(-14%); } }
+  /* The pieces of the board land one after the other. */
+  .board > div:last-child > * { animation: land 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: calc(sibling-index() * 90ms); }
+  @keyframes land { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
+}

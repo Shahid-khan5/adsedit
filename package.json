@@ -1,0 +1,50 @@
+{
+  "name": "campaign-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@ai-sdk/google-vertex": "^5.0.172",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@json-render/core": "0.24.0",
+    "@solidjs/web": "^2.0.6",
+    "@supabase/supabase-js": "^2.121.0",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/solid": "0.1.0-beta.25",
+    "@workflow/world-postgres": "5.9.0",
+    "ai": "^7.1.20",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "eve": "1.27.0",
+    "just-bash": "3.6.4",
+    "pg": "8.23.1",
+    "playwright-core": "^1.66.1",
+    "solid-js": "^2.0.6",
+    "tailwind-merge": "^3.7.3",
+    "tslib": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "pdfjs-dist": "6.5.438",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && eve build",
+    "start": "node --env-file-if-exists=.env server/front.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "eval": "eve eval"
+  },
+  "packageManager": "pnpm@12.4.1"
+}

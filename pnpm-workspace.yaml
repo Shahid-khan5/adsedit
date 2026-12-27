@@ -1,0 +1,6 @@
+# just-bash only keeps pictures for the designer, so its two native codecs are not needed.
+# cbor-extract only makes one step faster. It works without its build script.
+allowBuilds:
+  '@mongodb-js/zstd': false
+  cbor-extract: false
+  node-liblzma: false
