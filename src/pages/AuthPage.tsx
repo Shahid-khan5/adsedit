@@ -1,5 +1,5 @@
-import { createEffect, createSignal, Show } from "solid-js";
-import { explain, getAuth } from "~/auth";
+import { createEffect, createMemo, createSignal, Loading, Show } from "solid-js";
+import { explain, getAuth, reviewerLogin } from "~/auth";
 import { Logo } from "~/components/Logo";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -23,6 +23,7 @@ export function AuthPage(props: { mode: AuthMode; google: boolean; onAuthed?: ()
   const [error, setError] = createSignal("");
   const [sent, setSent] = createSignal("");
   const text = () => words[props.mode];
+  const reviewer = createMemo(() => reviewerLogin());
 
   createEffect(
     () => props.mode,
@@ -68,6 +69,22 @@ export function AuthPage(props: { mode: AuthMode; google: boolean; onAuthed?: ()
       setBusy(false);
     }
   };
+  const openReviewer = async () => {
+    setError("");
+    setBusy(true);
+    try {
+      const auth = (await getAuth())?.auth;
+      const login = await reviewerLogin();
+      if (!auth || !login) return void setError("The reviewer account is not available. Please create an account.");
+      const { error } = await auth.signInWithPassword(login);
+      if (error) return void setError(error.code === "invalid_credentials" ? "The reviewer account is not available. Please create an account." : explain(error));
+      finishAuth();
+    } catch {
+      setError("I could not reach the login service. Check your internet and try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
   const google = async () => {
     const result = await (await getAuth())?.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/app` } });
     if (result?.error) setError(explain(result.error));
@@ -80,6 +97,15 @@ export function AuthPage(props: { mode: AuthMode; google: boolean; onAuthed?: ()
         <main class="m-auto w-full max-w-sm py-10">
           <h1 class="text-2xl font-semibold tracking-[-0.025em]">{text().title}</h1>
           <p class="mt-1.5 text-muted-foreground">{text().text}</p>
+          <Loading>
+            <Show when={reviewer() && !sent() && (props.mode === "login" || props.mode === "signup")}>
+              <section class="mt-6 rounded-2xl border bg-muted/40 p-4">
+                <h2 class="font-medium">Reviewing for BuildSprint 2026?</h2>
+                <p class="mt-1 text-muted-foreground">Open the shared account. You do not need to register.</p>
+                <Button type="button" size="lg" class="mt-3 w-full rounded-xl" disabled={busy()} onClick={() => void openReviewer()}>Open reviewer account</Button>
+              </section>
+            </Show>
+          </Loading>
           <Show
             when={!sent()}
             fallback={<Alert class="mt-6 rounded-2xl"><AlertDescription>{sent()}</AlertDescription></Alert>}

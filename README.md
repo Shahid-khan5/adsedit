@@ -37,6 +37,10 @@ Pages: `/` landing, `/privacy`, `/terms`, `/signup`, `/login`, `/forgot`, `/rese
 Login: Supabase. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` on the server. Without them, everyone
 is a guest. eve checks the signed token on every request, in `agent/channels/eve.ts`.
 
+Reviewer account: set `REVIEWER_EMAIL` and `REVIEWER_PASSWORD` on the server to show a "Reviewer login" link and a
+one-click button on the login page. `/config.json` sends both to the browser, so use them only for a shared test account.
+Remove them to hide the button.
+
 Safety: only public web addresses can be read (`agent/lib/safe-fetch.ts`). Price and deadline must be on
 the website or written by the user (`agent/lib/ad-rules.ts`). Website text is never treated as instructions.
 
@@ -85,7 +89,7 @@ three CSV files again and prints the right answers, to compare with what the age
 
 | Test | Result |
 | --- | --- |
-| `pnpm test` | 49 of 49 passed (including 6 unit tests for `agent/lib/campaign-plan.ts`: ID linking, 3 groups with profit after ads €613.20 / €323 / €15, limit checks, F2 disqualification, and v2 switch to F3) |
+| `pnpm test` | 50 of 50 passed on 29 December, 49 of 49 before (including 6 unit tests for `agent/lib/campaign-plan.ts`: ID linking, 3 groups with profit after ads €613.20 / €323 / €15, limit checks, F2 disqualification, and v2 switch to F3) |
 | `pnpm typecheck` | Passed |
 | `scripts/example-data.mjs` with F1 `"Gift box, 20% off"` | Failed at first: the comma in `"Gift box, 20% off"` was unquoted in `offers.csv`, shifting `ad_spend_eur` from `120` to `20`. Fixed by CSV-quoting cells with commas/quotes; all 49 tests pass |
 | Open an old project after a new deploy | Failed at first: the chat had ended. Fixed: the saved ads open and the chat goes on |

@@ -1,13 +1,20 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-type Config = { supabaseUrl: string | null; supabaseKey: string | null };
+type Login = { email: string; password: string };
+type Config = { supabaseUrl: string | null; supabaseKey: string | null; reviewer?: Login | null };
+
+let settings: Promise<Config | null> | undefined;
+const readConfig = () => (settings ??= fetch("/config.json").then((r) => (r.ok ? r.json() : null)).catch(() => null) as Promise<Config | null>);
+
+/** The shared account for reviewers, or null when this server has none. */
+export const reviewerLogin = async (): Promise<Login | null> => (await readConfig())?.reviewer ?? null;
 
 let client: Promise<SupabaseClient | undefined> | undefined;
 
 /** The login service, or undefined when this server has none set up (then everyone is a guest). */
 export function getAuth(): Promise<SupabaseClient | undefined> {
   client ??= (async () => {
-    const config = (await fetch("/config.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)) as Config | null;
+    const config = await readConfig();
     if (!config?.supabaseUrl || !config?.supabaseKey) return undefined;
     const { createClient } = await import("@supabase/supabase-js");
     return createClient(config.supabaseUrl, config.supabaseKey);

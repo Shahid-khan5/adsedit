@@ -8,3 +8,13 @@ export function signedInAgo(token: string): number {
     return Infinity;
   }
 }
+
+/** The email inside a token that was already checked, in small letters. Empty when there is none. */
+export function emailIn(token: string): string {
+  try {
+    const { email } = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as { email?: unknown };
+    return typeof email === "string" ? email.toLowerCase() : "";
+  } catch {
+    return "";
+  }
+}

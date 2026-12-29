@@ -168,8 +168,9 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === "/config.json") {
     // Both values are made to be public.
-    const { SUPABASE_URL: supabaseUrl = null, SUPABASE_PUBLISHABLE_KEY: supabaseKey = null } = process.env;
-    return json(res, 200, { supabaseUrl, supabaseKey });
+    const { SUPABASE_URL: supabaseUrl = null, SUPABASE_PUBLISHABLE_KEY: supabaseKey = null, REVIEWER_EMAIL: email, REVIEWER_PASSWORD: password } = process.env;
+    // A shared account that anyone may open. Without these two settings the reviewer button is hidden.
+    return json(res, 200, { supabaseUrl, supabaseKey, reviewer: email && password ? { email, password } : null });
   }
   if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { error: "Not allowed" });
   file(req, res, pathname).catch(() => (res.headersSent ? res.destroy() : json(res, 500, { error: "Server error" })));

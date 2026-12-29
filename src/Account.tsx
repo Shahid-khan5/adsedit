@@ -1,11 +1,11 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, Show, untrack } from "solid-js";
+import { createMemo, createSignal, Loading, Show, untrack } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "~/components/ui/dialog";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import { explain, getAuth } from "./auth";
+import { explain, getAuth, reviewerLogin } from "./auth";
 import { deleteAccount } from "./chats";
 
 export type AccountTab = "profile" | "password" | "security";
@@ -65,6 +65,9 @@ export function Account(props: { person: Person; tab: AccountTab | undefined; on
   const [next, setNext] = createSignal("");
   const [again, setAgain] = createSignal("");
   const [last, setLast] = createSignal("");
+  const reviewer = createMemo(() => reviewerLogin());
+  /** Many people share this account, so nobody may change its password or delete it here. */
+  const shared = () => reviewer()?.email === props.person.email;
 
   const saveName = async () => {
     const value = name().trim();
@@ -126,6 +129,7 @@ export function Account(props: { person: Person; tab: AccountTab | undefined; on
             </Form>
           </TabsContent>
           <TabsContent value="password" class="pt-4">
+            <Loading><Show when={!shared()} fallback={<p class="text-muted-foreground">Reviewers share this account, so its password cannot be changed here.</p>}>
             <Form button="Change password" onSubmit={savePassword}>
               {/* Lets a password manager know which account this is. */}
               <input type="email" autocomplete="username" value={props.person.email} readonly hidden />
@@ -144,8 +148,10 @@ export function Account(props: { person: Person; tab: AccountTab | undefined; on
                 <Input id="password-again" type="password" autocomplete="new-password" required minlength={8} value={again()} onValueChange={(value) => setAgain(value)} />
               </Field>
             </Form>
+            </Show></Loading>
           </TabsContent>
           <TabsContent value="security" class="flex flex-col gap-6 pt-4">
+            <Loading><Show when={!shared()} fallback={<p class="text-muted-foreground">Reviewers share this account, so it cannot be deleted here.</p>}>
             <section class="flex flex-col gap-3">
               <div>
                 <h3 class="font-medium">Other devices</h3>
@@ -165,6 +171,7 @@ export function Account(props: { person: Person; tab: AccountTab | undefined; on
                 </Field>
               </Form>
             </section>
+            </Show></Loading>
           </TabsContent>
         </Tabs>
       </DialogContent>

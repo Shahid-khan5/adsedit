@@ -1,6 +1,6 @@
 import { extractBearerToken, routeAuth } from "eve/channels/auth";
 import { DELETE, defineChannel } from "eve/channels";
-import { signedInAgo } from "../lib/recent.ts";
+import { emailIn, signedInAgo } from "../lib/recent.ts";
 import { store } from "../lib/store.ts";
 import { visitorAuth } from "../lib/visitor.ts";
 
@@ -13,6 +13,9 @@ export default defineChannel({
       // The token is already checked. A stolen old one must not be enough to delete an account.
       if (who.authenticator !== "supabase" || signedInAgo(extractBearerToken(request.headers.get("authorization")) ?? "") > 5 * 60)
         return no(403, "Please type your password again.");
+      // Reviewers share this account. The token is already checked, so its email can be trusted.
+      const shared = process.env.REVIEWER_EMAIL?.toLowerCase();
+      if (shared && emailIn(extractBearerToken(request.headers.get("authorization")) ?? "") === shared) return no(403, "The shared reviewer account cannot be deleted.");
       try {
         return (await store().removeUser(who.principalId)) ? new Response(null, { status: 204 }) : no(501, "This preview cannot delete accounts.");
       } catch (error) {

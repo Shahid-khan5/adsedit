@@ -1,4 +1,5 @@
-import { createSignal, For } from "solid-js";
+import { createMemo, createSignal, For, Loading, Show } from "solid-js";
+import { reviewerLogin } from "~/auth";
 import { MenuIcon } from "~/components/icons";
 import { Logo } from "~/components/Logo";
 import { Button } from "~/components/ui/button";
@@ -15,6 +16,7 @@ const navItems = [
 /** VolumeReel-inspired floating dark-glass pill navbar shared across all public pages. */
 export function SiteNav() {
   const [menuOpen, setMenuOpen] = createSignal(false);
+  const reviewer = createMemo(() => reviewerLogin());
   const go = (href: string) => {
     setMenuOpen(false);
     navigate(href);
@@ -42,6 +44,17 @@ export function SiteNav() {
           </For>
         </nav>
         <div class="flex items-center gap-1.5 sm:gap-2">
+          <Loading>
+            <Show when={reviewer()}>
+              <button
+                type="button"
+                class="rounded-full border border-white/20 px-3 py-1.5 text-[13px] font-medium whitespace-nowrap text-white transition-colors hover:bg-white/10 max-lg:hidden"
+                onClick={() => navigate("/login")}
+              >
+                Reviewer login
+              </button>
+            </Show>
+          </Loading>
           <button
             type="button"
             class="px-3 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground max-md:hidden"
@@ -96,6 +109,18 @@ export function SiteNav() {
             </For>
           </nav>
           <div class="mt-auto flex flex-col gap-2 border-t border-white/10 pt-4">
+            <Loading>
+              <Show when={reviewer()}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  class="h-10 w-full rounded-xl border-white/15 bg-transparent text-white hover:bg-white/8"
+                  onClick={() => go("/login")}
+                >
+                  Reviewer login
+                </Button>
+              </Show>
+            </Loading>
             <Button
               type="button"
               variant="outline"

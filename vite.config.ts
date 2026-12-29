@@ -13,6 +13,7 @@ function devConfig(env: Record<string, string>): Plugin {
           JSON.stringify({
             supabaseUrl: env.SUPABASE_URL || null,
             supabaseKey: env.SUPABASE_PUBLISHABLE_KEY || null,
+            reviewer: env.REVIEWER_EMAIL && env.REVIEWER_PASSWORD ? { email: env.REVIEWER_EMAIL, password: env.REVIEWER_PASSWORD } : null,
           }),
         );
       });
